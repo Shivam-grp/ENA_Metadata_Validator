@@ -1,0 +1,62 @@
+[
+  {
+    "id": "required_fields",
+    "keywords": ["required", "mandatory", "fields", "metadata", "missing"],
+    "question": "Which metadata fields are required?",
+    "answer": "The prototype requires sample_name, organism, sequencing_platform, collection_date and country. Missing or empty required fields cause validation to fail."
+  },
+  {
+    "id": "collection_date",
+    "keywords": ["date", "collection_date", "format", "yyyy", "future"],
+    "question": "What collection date format should I use?",
+    "answer": "Use the ISO-style format YYYY-MM-DD, for example 2026-06-25. The value must be a real calendar date and must not be in the future."
+  },
+  {
+    "id": "sample_name",
+    "keywords": ["sample", "sample_name", "name", "pattern", "sample001"],
+    "question": "What sample-name format is accepted?",
+    "answer": "This prototype accepts names in the pattern Sample followed by three digits, such as Sample001 or Sample125."
+  },
+  {
+    "id": "platform",
+    "keywords": ["platform", "sequencing", "nanopore", "illumina", "pacbio"],
+    "question": "Which sequencing platforms are accepted?",
+    "answer": "The prototype currently recognises Oxford Nanopore, Illumina and PacBio. Values must match the controlled vocabulary exactly."
+  },
+  {
+    "id": "organism",
+    "keywords": ["organism", "species", "campylobacter", "escherichia", "salmonella"],
+    "question": "Which organisms are recognised?",
+    "answer": "The demonstration vocabulary currently includes Campylobacter jejuni, Escherichia coli and Salmonella enterica. A production system should use an authoritative taxonomy service rather than a short hard-coded list."
+  },
+  {
+    "id": "country",
+    "keywords": ["country", "location", "united kingdom", "india", "germany"],
+    "question": "Why is my country value rejected?",
+    "answer": "Country names must match the accepted controlled vocabulary exactly. This demonstration currently includes United Kingdom, Canada, Germany, India, France and United States."
+  },
+  {
+    "id": "json_schema",
+    "keywords": ["json", "schema", "structure", "property", "properties"],
+    "question": "What does JSON Schema validation check?",
+    "answer": "JSON Schema checks the structure of the metadata, including required properties, data types, allowed values and patterns. The separate Python validator checks additional logical and biological rules."
+  },
+  {
+    "id": "xml_xsd",
+    "keywords": ["xml", "xsd", "schema", "element", "invalid"],
+    "question": "What does XSD validation check?",
+    "answer": "XSD defines the permitted XML elements, their order, data types and restrictions. An XML document fails when its structure or values do not conform to that schema."
+  },
+  {
+    "id": "invalid_submission",
+    "keywords": ["invalid", "fail", "failed", "error", "fix"],
+    "question": "How should I fix an invalid submission?",
+    "answer": "Review every FAIL message in the validation report, correct the relevant field and run the validator again. If the reason remains unclear, the query should be escalated to a human support specialist."
+  },
+  {
+    "id": "ena",
+    "keywords": ["ena", "european nucleotide archive", "archive"],
+    "question": "What is ENA?",
+    "answer": "The European Nucleotide Archive is a public life-science data resource for nucleotide sequencing information. This project is an educational ENA-inspired prototype and is not an official ENA submission service."
+  }
+]

@@ -1,0 +1,19 @@
+ENA Metadata Validation Report
+========================================
+Input file: data/sample_metadata.json
+Generated: 2026-07-15 18:53:09
+----------------------------------------
+PASS: sample_name is present
+PASS: organism is present
+PASS: sequencing_platform is present
+PASS: collection_date is present
+PASS: country is present
+PASS: collection_date is valid
+PASS: sequencing_platform is recognised
+PASS: organism is recognised
+PASS: country is recognised
+PASS: sample_name format is valid
+----------------------------------------
+Passed checks: 10
+Failed checks: 0
+Overall status: VALID

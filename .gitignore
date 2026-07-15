@@ -1,0 +1,20 @@
+# Python cache
+_pycache_/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Secrets and API keys
+.env
+.streamlit/secrets.toml
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+
+# Operating-system files
+.DS_Store
+Thumbs.db

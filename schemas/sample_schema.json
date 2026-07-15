@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ENA Sample Metadata Schema",
+  "type": "object",
+  "required": [
+    "sample_name",
+    "organism",
+    "sequencing_platform",
+    "collection_date",
+    "country"
+  ],
+  "properties": {
+    "sample_name": {
+      "type": "string",
+      "pattern": "^Sample[0-9]{3}$"
+    },
+    "organism": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequencing_platform": {
+      "type": "string",
+      "enum": [
+        "Oxford Nanopore",
+        "Illumina",
+        "PacBio"
+      ]
+    },
+    "collection_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "country": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}

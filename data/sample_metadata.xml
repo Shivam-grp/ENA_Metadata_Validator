@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sample>
+    <sample_name>Sample001</sample_name>
+    <organism>Campylobacter jejuni</organism>
+    <sequencing_platform>Oxford Nanopore</sequencing_platform>
+    <collection_date>2026-06-25</collection_date>
+    <country>United Kingdom</country>
+</sample>

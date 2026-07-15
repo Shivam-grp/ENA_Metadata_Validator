@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <xs:element name="sample">
+        <xs:complexType>
+            <xs:sequence>
+
+                <xs:element name="sample_name">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:pattern value="Sample[0-9]{3}"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:element>
+
+                <xs:element
+                    name="organism"
+                    type="xs:string"
+                />
+
+                <xs:element name="sequencing_platform">
+                    <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                            <xs:enumeration value="Oxford Nanopore"/>
+                            <xs:enumeration value="Illumina"/>
+                            <xs:enumeration value="PacBio"/>
+                        </xs:restriction>
+                    </xs:simpleType>
+                </xs:element>
+
+                <xs:element
+                    name="collection_date"
+                    type="xs:date"
+                />
+
+                <xs:element
+                    name="country"
+                    type="xs:string"
+                />
+
+            </xs:sequence>
+        </xs:complexType>
+    </xs:element>
+
+</xs:schema>
