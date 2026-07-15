@@ -18,3 +18,5 @@ venv/
 # Operating-system files
 .DS_Store
 Thumbs.db
+database/*.db
+*_backup.py
