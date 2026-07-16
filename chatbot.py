@@ -6,27 +6,78 @@ from pathlib import Path
 import streamlit as st
 
 
-FAQ_PATH = Path("docs/helpdesk_faq.json")
-REPORT_PATH = Path("reports/validation_report.txt")
-DATABASE_PATH = Path("database/ena.db")
+BASE_DIR = Path(__file__).resolve().parent
+FAQ_PATH = BASE_DIR / "docs" / "helpdesk_faq.json"
+REPORT_PATH = BASE_DIR / "reports" / "validation_report.txt"
+DATABASE_PATH = BASE_DIR / "database" / "ena.db"
+JSON_PATH = BASE_DIR / "data" / "sample_metadata.json"
 
 
-st.set_page_config(
-    page_title="ENA Metadata Helpdesk Assistant",
-    page_icon="🧬",
-    layout="wide"
-)
+def initialise_database():
+    """Create the SQLite database, table and demonstration record."""
 
-st.title("🧬 ENA Metadata Helpdesk Assistant")
-st.caption(
-    "Grounded support prototype using curated documentation, "
-    "validation outputs and SQLite records."
-)
+    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+    connection = sqlite3.connect(DATABASE_PATH)
+
+    connection.execute(
+        """
+        CREATE TABLE IF NOT EXISTS samples (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sample_name TEXT NOT NULL,
+            organism TEXT NOT NULL,
+            sequencing_platform TEXT NOT NULL,
+            collection_date TEXT NOT NULL,
+            country TEXT NOT NULL
+        )
+        """
+    )
+
+    if JSON_PATH.exists():
+        with JSON_PATH.open("r", encoding="utf-8") as file:
+            sample = json.load(file)
+
+        existing = connection.execute(
+            """
+            SELECT id
+            FROM samples
+            WHERE sample_name = ?
+            LIMIT 1
+            """,
+            (sample["sample_name"],),
+        ).fetchone()
+
+        if existing is None:
+            connection.execute(
+                """
+                INSERT INTO samples (
+                    sample_name,
+                    organism,
+                    sequencing_platform,
+                    collection_date,
+                    country
+                )
+                VALUES (?, ?, ?, ?, ?)
+                """,
+                (
+                    sample["sample_name"],
+                    sample["organism"],
+                    sample["sequencing_platform"],
+                    sample["collection_date"],
+                    sample["country"],
+                ),
+            )
+
+    connection.commit()
+    connection.close()
 
 
 @st.cache_data
 def load_faq():
-    with open(FAQ_PATH, "r", encoding="utf-8") as file:
+    if not FAQ_PATH.exists():
+        return []
+
+    with FAQ_PATH.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
@@ -41,12 +92,13 @@ def retrieve_answer(question, faq_entries):
     best_score = 0
 
     for entry in faq_entries:
-        search_text = " ".join(
-            entry["keywords"]
-            + [entry["question"], entry["answer"]]
-        )
+        keywords = entry.get("keywords", [])
+        faq_question = entry.get("question", "")
+        faq_answer = entry.get("answer", "")
 
+        search_text = " ".join(keywords) + " " + faq_question + " " + faq_answer
         entry_words = normalise_words(search_text)
+
         score = len(question_words.intersection(entry_words))
 
         if score > best_score:
@@ -58,11 +110,10 @@ def retrieve_answer(question, faq_entries):
             "I could not find a reliable answer in the curated support "
             "documentation. Please escalate this question to a human "
             "support specialist.",
-            "Low"
+            "Low",
         )
 
     confidence = "High" if best_score >= 3 else "Medium"
-
     return best_entry["answer"], confidence
 
 
@@ -74,32 +125,34 @@ def read_validation_report():
 
 
 def get_database_summary():
-    if not DATABASE_PATH.exists():
-        return "The sample database does not exist yet."
+    initialise_database()
 
     connection = sqlite3.connect(DATABASE_PATH)
 
     try:
-        cursor = connection.cursor()
+        total_samples = connection.execute(
+            "SELECT COUNT(*) FROM samples"
+        ).fetchone()[0]
 
-        cursor.execute("SELECT COUNT(*) FROM samples")
-        total_samples = cursor.fetchone()[0]
-
-        cursor.execute("""
-            SELECT sample_name, organism, sequencing_platform,
-                   collection_date, country
+        latest = connection.execute(
+            """
+            SELECT
+                sample_name,
+                organism,
+                sequencing_platform,
+                collection_date,
+                country
             FROM samples
             ORDER BY id DESC
             LIMIT 1
-        """)
-
-        latest = cursor.fetchone()
+            """
+        ).fetchone()
 
     finally:
         connection.close()
 
     if latest is None:
-        return "The database exists but contains no samples."
+        return "The database exists but currently contains no samples."
 
     return (
         f"The database contains {total_samples} sample(s). "
@@ -112,30 +165,45 @@ def get_database_summary():
 def answer_question(question, faq_entries):
     lower_question = question.lower()
 
-    if any(
-        phrase in lower_question
-        for phrase in [
-            "validation report",
-            "my report",
-            "overall status",
-            "is my metadata valid"
-        ]
-    ):
+    validation_phrases = [
+        "validation report",
+        "my report",
+        "overall status",
+        "is my metadata valid",
+        "metadata valid",
+    ]
+
+    database_phrases = [
+        "how many samples",
+        "database summary",
+        "latest sample",
+        "database record",
+        "samples in the database",
+    ]
+
+    if any(phrase in lower_question for phrase in validation_phrases):
         return read_validation_report(), "Direct system result"
 
-    if any(
-        phrase in lower_question
-        for phrase in [
-            "how many samples",
-            "database summary",
-            "latest sample",
-            "database record"
-        ]
-    ):
+    if any(phrase in lower_question for phrase in database_phrases):
         return get_database_summary(), "Direct database result"
 
     return retrieve_answer(question, faq_entries)
 
+
+initialise_database()
+
+st.set_page_config(
+    page_title="ENA Metadata Helpdesk Assistant",
+    page_icon="🧬",
+    layout="wide",
+)
+
+st.title("🧬 ENA Metadata Helpdesk Assistant")
+
+st.caption(
+    "Grounded support prototype using curated documentation, "
+    "validation outputs and SQLite records."
+)
 
 faq_entries = load_faq()
 
@@ -148,7 +216,8 @@ with st.sidebar:
     )
 
     st.warning(
-        "It does not replace official ENA documentation or human support."
+        "This educational prototype does not replace official ENA "
+        "documentation or human support."
     )
 
     st.subheader("Example questions")
@@ -161,7 +230,6 @@ with st.sidebar:
         "How many samples are in the database?"
     )
 
-
 if "messages" not in st.session_state:
     st.session_state.messages = [
         {
@@ -169,10 +237,9 @@ if "messages" not in st.session_state:
             "content": (
                 "Hello. Ask me about metadata validation, JSON Schema, "
                 "XML/XSD, accepted fields or the current validation result."
-            )
+            ),
         }
     ]
-
 
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
@@ -181,15 +248,13 @@ for message in st.session_state.messages:
         if message.get("confidence"):
             st.caption(f"Answer confidence: {message['confidence']}")
 
-
 question = st.chat_input("Ask an ENA metadata support question")
-
 
 if question:
     st.session_state.messages.append(
         {
             "role": "user",
-            "content": question
+            "content": question,
         }
     )
 
@@ -202,7 +267,7 @@ if question:
         {
             "role": "assistant",
             "content": answer,
-            "confidence": confidence
+            "confidence": confidence,
         }
     )
 
